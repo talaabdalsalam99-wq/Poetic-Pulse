@@ -1,0 +1,839 @@
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#1a1208;--parch:#f5efe0;--parch2:#ede5cc;
+  --gold:#b8860b;--gold-l:#d4a017;--brown:#5c3d1e;--brown-l:#8b5e3c;
+  --burg:#6b1a2a;--burg-l:#9b2a3a;--cream:#faf6ed;--slate:#3d4a5c;
+  --teal:#0f5e56;--teal-l:#1d9e75;--teal-bg:rgba(15,94,86,0.08);
+}
+body{font-family:'EB Garamond',Georgia,serif;background:var(--parch);color:var(--ink);}
+.wrap{max-width:680px;margin:0 auto;padding:1.2rem 1.2rem 2rem;}
+
+/* NAV TABS */
+.tool-nav{display:flex;border-bottom:2px solid var(--parch2);margin-bottom:1.4rem;gap:0;overflow-x:auto;}
+.tnav-btn{
+  padding:10px 18px;font-family:'EB Garamond',serif;font-size:14px;cursor:pointer;
+  color:var(--brown-l);border:none;background:none;border-bottom:2px solid transparent;
+  margin-bottom:-2px;white-space:nowrap;letter-spacing:0.03em;transition:all 0.18s;
+}
+.tnav-btn.active{color:var(--burg);border-bottom-color:var(--burg);font-weight:500;}
+.tnav-btn:hover:not(.active){color:var(--brown);}
+.tnav-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;font-size:10px;
+  background:rgba(107,26,42,0.12);color:var(--burg);margin-right:6px;
+}
+
+.tool-panel{display:none;}
+.tool-panel.active{display:block;}
+
+/* SHARED CARD */
+.card{
+  background:var(--cream);border:1px solid var(--parch2);
+  border-radius:10px;overflow:hidden;margin-bottom:1rem;
+}
+.card-head{
+  background:var(--ink);padding:1.1rem 1.3rem;
+  display:flex;align-items:center;gap:12px;
+}
+.card-head-icon{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.card-head h3{font-family:'Playfair Display',Georgia,serif;font-size:18px;color:var(--gold-l);}
+.card-head p{font-size:12px;color:rgba(245,239,224,0.5);margin-top:2px;font-style:italic;}
+.card-body{padding:1.2rem 1.3rem;}
+
+/* SECTION LABEL */
+.slabel{font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--brown-l);margin-bottom:0.6rem;}
+
+/* SELECTS & INPUTS */
+select,input[type=text]{
+  width:100%;padding:9px 12px;border:1px solid var(--parch2);border-radius:6px;
+  font-family:'EB Garamond',serif;font-size:15px;color:var(--ink);
+  background:var(--cream);outline:none;
+}
+select:focus,input[type=text]:focus{border-color:var(--gold);}
+
+/* ACTION BUTTONS */
+.btn{
+  padding:8px 18px;border-radius:6px;font-family:'EB Garamond',serif;
+  font-size:13px;cursor:pointer;letter-spacing:0.05em;border:1px solid var(--burg);
+  color:var(--burg);background:transparent;transition:all 0.18s;
+}
+.btn:hover{background:var(--burg);color:#fff;}
+.btn-primary{background:var(--ink);color:var(--gold-l);border-color:var(--ink);}
+.btn-primary:hover{background:var(--burg);border-color:var(--burg);}
+.btn-gold{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:600;}
+.btn-gold:hover{background:var(--gold-l);}
+
+/* ═══════════════════════════════════════
+   TOOL 1 — COMPARATIVE ANALYSIS
+══════════════════════════════════════ */
+.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.vs-badge{
+  text-align:center;font-family:'Playfair Display',serif;font-size:20px;
+  color:var(--burg);align-self:center;
+}
+.poem-select-box{background:rgba(237,229,204,0.5);border-radius:8px;padding:0.9rem;}
+.poem-select-box .slabel{margin-bottom:4px;}
+.compare-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:0.8rem;}
+
+/* compare preview */
+.compare-preview{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--parch2);border-radius:8px;overflow:hidden;margin-top:1rem;
+}
+.cp-col{padding:1rem;}
+.cp-col:first-child{border-right:1px solid var(--parch2);}
+.cp-col h4{font-family:'Playfair Display',serif;font-size:14px;color:var(--burg);margin-bottom:0.6rem;}
+.cp-tag{
+  display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;
+  margin:2px;background:rgba(237,229,204,0.8);color:var(--brown);
+}
+.cp-match{background:rgba(15,94,86,0.1);color:var(--teal);}
+.cp-diff{background:rgba(107,26,42,0.08);color:var(--burg);}
+
+/* ═══════════════════════════════════════
+   TOOL 2 — THEME TRACKER
+══════════════════════════════════════ */
+.theme-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+.theme-pill{
+  padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;
+  border:1px solid var(--parch2);color:var(--brown-l);background:var(--cream);
+  font-family:'EB Garamond',serif;transition:all 0.18s;
+}
+.theme-pill.active{background:var(--ink);color:var(--gold-l);border-color:var(--ink);}
+.theme-pill:hover:not(.active){border-color:var(--gold);}
+
+.timeline{position:relative;padding-left:1.8rem;margin-top:0.5rem;}
+.timeline::before{
+  content:'';position:absolute;left:8px;top:0;bottom:0;
+  width:1px;background:var(--parch2);
+}
+.tl-item{position:relative;margin-bottom:1.1rem;}
+.tl-dot{
+  position:absolute;left:-1.55rem;top:4px;
+  width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--gold);background:var(--cream);
+}
+.tl-era{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px;}
+.tl-poem{font-family:'Playfair Display',serif;font-size:15px;color:var(--ink);}
+.tl-poet{font-size:13px;color:var(--brown-l);font-style:italic;margin-bottom:3px;}
+.tl-note{font-size:13px;color:var(--brown);line-height:1.6;}
+
+/* ═══════════════════════════════════════
+   TOOL 3 — ESSAY COACH (PEAL)
+══════════════════════════════════════ */
+.peal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1.2rem;}
+.peal-step{
+  border-radius:6px;padding:0.7rem 0.5rem;text-align:center;cursor:pointer;
+  border:1px solid var(--parch2);transition:all 0.2s;
+}
+.peal-step.p-step{background:rgba(107,26,42,0.07);border-color:rgba(107,26,42,0.2);}
+.peal-step.e-step{background:rgba(184,134,11,0.08);border-color:rgba(184,134,11,0.25);}
+.peal-step.a-step{background:rgba(15,94,86,0.08);border-color:rgba(15,94,86,0.2);}
+.peal-step.l-step{background:rgba(61,74,92,0.07);border-color:rgba(61,74,92,0.2);}
+.peal-letter{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;line-height:1;}
+.p-step .peal-letter{color:var(--burg);}
+.e-step .peal-letter{color:var(--gold);}
+.a-step .peal-letter{color:var(--teal);}
+.l-step .peal-letter{color:var(--slate);}
+.peal-word{font-size:12px;margin-top:2px;color:var(--brown-l);}
+.peal-step.selected{transform:translateY(-3px);border-width:2px;}
+.p-step.selected{border-color:var(--burg);}
+.e-step.selected{border-color:var(--gold);}
+.a-step.selected{border-color:var(--teal);}
+.l-step.selected{border-color:var(--slate);}
+
+.peal-detail{
+  border-radius:8px;padding:1rem;margin-bottom:1rem;
+  border-left:3px solid var(--burg);background:rgba(107,26,42,0.04);
+}
+.peal-detail h4{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:0.4rem;}
+.peal-detail p{font-size:14px;color:var(--brown);line-height:1.7;}
+.peal-example{
+  margin-top:0.6rem;font-size:13px;font-style:italic;
+  border-left:2px solid var(--gold);padding-left:0.8rem;color:var(--brown-l);
+}
+
+.essay-builder{margin-top:1rem;}
+.eb-label{font-size:12px;color:var(--brown-l);margin-bottom:4px;}
+textarea{
+  width:100%;min-height:60px;padding:9px 12px;
+  border:1px solid var(--parch2);border-radius:6px;
+  font-family:'EB Garamond',serif;font-size:14px;color:var(--ink);
+  background:var(--cream);resize:vertical;outline:none;
+}
+textarea:focus{border-color:var(--gold);}
+.eb-row{margin-bottom:0.7rem;}
+.feedback-strip{
+  border-radius:6px;padding:0.7rem 1rem;font-size:13px;
+  background:var(--teal-bg);color:var(--teal);margin-top:0.5rem;
+  border-left:3px solid var(--teal-l);
+}
+
+/* ═══════════════════════════════════════
+   TOOL 4 — INFLUENCE MAP
+══════════════════════════════════════ */
+.influence-canvas{
+  background:rgba(237,229,204,0.3);border:1px solid var(--parch2);
+  border-radius:10px;overflow:hidden;
+}
+.inf-poet-select{display:flex;gap:8px;flex-wrap:wrap;padding:1rem;border-bottom:1px solid var(--parch2);}
+.inf-pill{
+  padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;
+  border:1px solid var(--parch2);color:var(--brown-l);background:var(--cream);
+  font-family:'EB Garamond',serif;transition:all 0.18s;
+}
+.inf-pill.active{background:var(--ink);color:var(--gold-l);border-color:var(--ink);}
+.inf-pill:hover:not(.active){border-color:var(--gold);}
+
+.inf-map{padding:1.2rem;}
+.inf-center{
+  background:var(--ink);color:var(--gold-l);
+  border-radius:8px;padding:0.9rem 1.2rem;
+  text-align:center;margin-bottom:1rem;
+}
+.inf-center h4{font-family:'Playfair Display',serif;font-size:17px;}
+.inf-center p{font-size:12px;color:rgba(245,239,224,0.5);margin-top:2px;}
+
+.inf-section{margin-bottom:1rem;}
+.inf-section-label{
+  font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--brown-l);margin-bottom:6px;
+  display:flex;align-items:center;gap:8px;
+}
+.inf-section-label::after{content:'';flex:1;height:1px;background:var(--parch2);}
+.inf-cards{display:flex;flex-wrap:wrap;gap:7px;}
+.inf-card{
+  background:var(--cream);border:1px solid var(--parch2);border-radius:6px;
+  padding:7px 12px;cursor:pointer;transition:all 0.18s;
+}
+.inf-card:hover{border-color:var(--gold);}
+.inf-card-name{font-size:14px;color:var(--ink);}
+.inf-card-sub{font-size:11px;color:var(--brown-l);font-style:italic;}
+.inf-link{
+  font-size:12px;color:var(--brown-l);
+  padding:6px 12px;border-radius:4px;
+  background:rgba(237,229,204,0.5);
+  border:1px solid var(--parch2);
+  display:inline-block;margin:4px;
+}
+.arrow-right{color:var(--gold);margin:0 4px;}
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<div class="wrap">
+
+<div class="tool-nav">
+  <button class="tnav-btn active" onclick="showTool(0,this)"><span class="tnav-num">1</span>Comparative Analysis</button>
+  <button class="tnav-btn" onclick="showTool(1,this)"><span class="tnav-num">2</span>Theme Tracker</button>
+  <button class="tnav-btn" onclick="showTool(2,this)"><span class="tnav-num">3</span>Essay Coach</button>
+  <button class="tnav-btn" onclick="showTool(3,this)"><span class="tnav-num">4</span>Influence Map</button>
+</div>
+
+<!-- ══ TOOL 1: COMPARATIVE ANALYSIS ══ -->
+<div class="tool-panel active" id="tool-0">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:rgba(107,26,42,0.25);font-size:16px;">⚖</div>
+      <div>
+        <h3>Comparative Analysis</h3>
+        <p>Place two poems side by side — themes, devices, structure</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="compare-row">
+        <div class="poem-select-box">
+          <div class="slabel">Poem A</div>
+          <select id="poem-a" onchange="updatePreview()">
+            <option value="raven">The Raven — Poe</option>
+            <option value="annabel">Annabel Lee — Poe</option>
+            <option value="nightingale">Ode to a Nightingale — Keats</option>
+            <option value="grecian">Ode on a Grecian Urn — Keats</option>
+            <option value="sonnet18">Sonnet 18 — Shakespeare</option>
+            <option value="sonnet130">Sonnet 130 — Shakespeare</option>
+            <option value="ozymandias">Ozymandias — Shelley</option>
+            <option value="dulce">Dulce et Decorum Est — Owen</option>
+            <option value="death">Because I could not stop for Death — Dickinson</option>
+            <option value="wasteland">The Waste Land — Eliot</option>
+            <option value="prufrock">The Love Song of J. Alfred Prufrock — Eliot</option>
+            <option value="donotgo">Do Not Go Gentle — Dylan Thomas</option>
+          </select>
+        </div>
+        <div class="poem-select-box">
+          <div class="slabel">Poem B</div>
+          <select id="poem-b" onchange="updatePreview()">
+            <option value="nightingale">Ode to a Nightingale — Keats</option>
+            <option value="raven">The Raven — Poe</option>
+            <option value="annabel">Annabel Lee — Poe</option>
+            <option value="grecian">Ode on a Grecian Urn — Keats</option>
+            <option value="sonnet18">Sonnet 18 — Shakespeare</option>
+            <option value="sonnet130">Sonnet 130 — Shakespeare</option>
+            <option value="ozymandias">Ozymandias — Shelley</option>
+            <option value="dulce">Dulce et Decorum Est — Owen</option>
+            <option value="death">Because I could not stop for Death — Dickinson</option>
+            <option value="wasteland">The Waste Land — Eliot</option>
+            <option value="prufrock">The Love Song of J. Alfred Prufrock — Eliot</option>
+            <option value="donotgo">Do Not Go Gentle — Dylan Thomas</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="compare-preview-box"></div>
+
+      <div class="compare-actions">
+        <button class="btn btn-primary" onclick="doCompare('full')">Full AI Comparison ↗</button>
+        <button class="btn" onclick="doCompare('themes')">Compare Themes</button>
+        <button class="btn" onclick="doCompare('devices')">Compare Devices</button>
+        <button class="btn" onclick="doCompare('structure')">Compare Structure</button>
+        <button class="btn" onclick="doCompare('essay')">Essay Plan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOOL 2: THEME TRACKER ══ -->
+<div class="tool-panel" id="tool-1">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:rgba(184,134,11,0.2);font-size:16px;">🧵</div>
+      <div>
+        <h3>Theme Tracker</h3>
+        <p>Trace one theme across literary history</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="slabel" style="margin-bottom:6px;">Choose a theme</div>
+      <div class="theme-pills" id="theme-pills">
+        <button class="theme-pill active" onclick="setTheme(this,'death')">Death & Mortality</button>
+        <button class="theme-pill" onclick="setTheme(this,'love')">Love & Loss</button>
+        <button class="theme-pill" onclick="setTheme(this,'nature')">Nature</button>
+        <button class="theme-pill" onclick="setTheme(this,'war')">War</button>
+        <button class="theme-pill" onclick="setTheme(this,'power')">Power & Pride</button>
+        <button class="theme-pill" onclick="setTheme(this,'beauty')">Beauty & Art</button>
+        <button class="theme-pill" onclick="setTheme(this,'time')">Time & Immortality</button>
+      </div>
+
+      <div class="timeline" id="theme-timeline"></div>
+
+      <div style="margin-top:1.2rem;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="theme-ai-btn" onclick="doThemeAI()">Deep Analysis of this Theme ↗</button>
+        <button class="btn" onclick="doThemeEssay()">Generate Essay Question</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOOL 3: ESSAY COACH ══ -->
+<div class="tool-panel" id="tool-2">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:rgba(15,94,86,0.2);font-size:16px;">✍</div>
+      <div>
+        <h3>Essay Writing Coach</h3>
+        <p>Build critical paragraphs using the PEAL method</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="slabel">Click each step to learn — then build your paragraph below</div>
+      <div class="peal-grid">
+        <div class="peal-step p-step selected" id="ps-P" onclick="selectPeal('P')">
+          <div class="peal-letter">P</div>
+          <div class="peal-word">Point</div>
+        </div>
+        <div class="peal-step e-step" id="ps-E" onclick="selectPeal('E')">
+          <div class="peal-letter">E</div>
+          <div class="peal-word">Evidence</div>
+        </div>
+        <div class="peal-step a-step" id="ps-A" onclick="selectPeal('A')">
+          <div class="peal-letter">A</div>
+          <div class="peal-word">Analysis</div>
+        </div>
+        <div class="peal-step l-step" id="ps-L" onclick="selectPeal('L')">
+          <div class="peal-letter">L</div>
+          <div class="peal-word">Link</div>
+        </div>
+      </div>
+
+      <div class="peal-detail" id="peal-detail-box"></div>
+
+      <div class="essay-builder">
+        <div class="slabel" style="margin-bottom:8px;">Build your paragraph — enter each part:</div>
+        <div class="eb-row">
+          <div class="eb-label">P — Your main point / argument:</div>
+          <textarea id="eb-p" rows="2" placeholder="e.g. Poe uses the Raven as a symbol of inescapable grief…"></textarea>
+        </div>
+        <div class="eb-row">
+          <div class="eb-label">E — Quotation or textual evidence:</div>
+          <textarea id="eb-e" rows="2" placeholder='e.g. "Quoth the Raven, Nevermore"'></textarea>
+        </div>
+        <div class="eb-row">
+          <div class="eb-label">A — Literary analysis of the evidence:</div>
+          <textarea id="eb-a" rows="2" placeholder="e.g. The monosyllabic repetition of 'Nevermore' creates a drumbeat of finality…"></textarea>
+        </div>
+        <div class="eb-row">
+          <div class="eb-label">L — Link back to question / wider context:</div>
+          <textarea id="eb-l" rows="2" placeholder="e.g. This reinforces Poe's central theme of grief as an unending psychological torment…"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.5rem;">
+          <button class="btn btn-primary" onclick="reviewEssay()">AI Review & Improve ↗</button>
+          <button class="btn" onclick="checkPeal()">Check my PEAL structure</button>
+          <button class="btn" onclick="clearEssay()">Clear</button>
+        </div>
+        <div id="peal-feedback" style="margin-top:0.6rem;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOOL 4: INFLUENCE MAP ══ -->
+<div class="tool-panel" id="tool-3">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:rgba(61,74,92,0.2);font-size:16px;">🕸</div>
+      <div>
+        <h3>Literary Influence Map</h3>
+        <p>Who influenced whom? Trace the web of literary lineage</p>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="influence-canvas">
+        <div class="inf-poet-select" id="inf-pills">
+          <button class="inf-pill active" onclick="setPoet(this,'poe')">Edgar Allan Poe</button>
+          <button class="inf-pill" onclick="setPoet(this,'keats')">John Keats</button>
+          <button class="inf-pill" onclick="setPoet(this,'shakespeare')">Shakespeare</button>
+          <button class="inf-pill" onclick="setPoet(this,'wordsworth')">Wordsworth</button>
+          <button class="inf-pill" onclick="setPoet(this,'eliot')">T.S. Eliot</button>
+          <button class="inf-pill" onclick="setPoet(this,'shelley')">Shelley</button>
+        </div>
+        <div class="inf-map" id="inf-map"></div>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="inf-ai-btn" onclick="doInfluenceAI()">Full Influence Essay ↗</button>
+        <button class="btn" onclick="doInfluenceCompare()">Compare Two Poets' Influences</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ── DATA ── */
+const POEMS = {
+  raven:{name:"The Raven",poet:"Edgar Allan Poe",era:"Gothic",year:1845,themes:["Death","Grief","Madness","Symbolism"],devices:["Trochaic Octameter","Alliteration","Repetition","Anaphora","Symbolism"],structure:"18 stanzas, 6-line, ABCBBB rhyme"},
+  annabel:{name:"Annabel Lee",poet:"Edgar Allan Poe",era:"Gothic",year:1849,themes:["Death","Love","Loss","Eternal Love"],devices:["Ballad Form","Repetition","Personification","Musicality"],structure:"6 stanzas, ballad metre, ABABAB"},
+  nightingale:{name:"Ode to a Nightingale",poet:"John Keats",era:"Romantic",year:1819,themes:["Death","Beauty","Escape","Mortality","Nature"],devices:["Apostrophe","Sensory Imagery","Synesthesia","Enjambment"],structure:"8 stanzas × 10 lines, Horatian Ode, ABABCDECDE"},
+  grecian:{name:"Ode on a Grecian Urn",poet:"John Keats",era:"Romantic",year:1819,themes:["Art","Immortality","Beauty","Time"],devices:["Apostrophe","Paradox","Imagery","Extended Metaphor"],structure:"5 stanzas × 10 lines, ABABCDEDCE"},
+  sonnet18:{name:"Sonnet 18",poet:"William Shakespeare",era:"Renaissance",year:1609,themes:["Love","Immortality","Time","Beauty"],devices:["Extended Simile","Personification","Volta","Iambic Pentameter"],structure:"14 lines, 3 quatrains + couplet, ABAB CDCD EFEF GG"},
+  sonnet130:{name:"Sonnet 130",poet:"William Shakespeare",era:"Renaissance",year:1609,themes:["Love","Realism","Anti-Idealism","Honesty"],devices:["Anti-Petrarchan","Irony","Understatement","Iambic Pentameter"],structure:"14 lines, ABAB CDCD EFEF GG"},
+  ozymandias:{name:"Ozymandias",poet:"Percy Bysshe Shelley",era:"Romantic",year:1818,themes:["Power","Pride","Impermanence","Time"],devices:["Sonnet (irregular)","Irony","Imagery","Framing Device"],structure:"14 lines, irregular sonnet, ABABACDCEDEFEF"},
+  dulce:{name:"Dulce et Decorum Est",poet:"Wilfred Owen",era:"WWI",year:1917,themes:["War","Death","Propaganda","Suffering"],devices:["Simile","Vivid Imagery","Irony","Sibilance"],structure:"28 lines, 4 stanzas, irregular rhyme"},
+  death:{name:"Because I could not stop for Death",poet:"Emily Dickinson",era:"American 19c",year:1890,themes:["Death","Immortality","Time","Acceptance"],devices:["Personification","Slant Rhyme","Dashes","Extended Metaphor"],structure:"6 quatrains, ABCB ballad stanza"},
+  wasteland:{name:"The Waste Land",poet:"T.S. Eliot",era:"Modernism",year:1922,themes:["War","Sterility","Fragmentation","Myth"],devices:["Free Verse","Intertextuality","Stream of Consciousness","Multiple Voices"],structure:"5 sections, 434 lines, mixed form"},
+  prufrock:{name:"The Love Song of J. Alfred Prufrock",poet:"T.S. Eliot",era:"Modernism",year:1915,themes:["Self-doubt","Time","Love","Paralysis"],devices:["Dramatic Monologue","Stream of Consciousness","Allusion","Free Verse"],structure:"Irregular, dramatic monologue, rhyme varies"},
+  donotgo:{name:"Do Not Go Gentle into That Good Night",poet:"Dylan Thomas",era:"Modern",year:1951,themes:["Death","Resistance","Age","Father-Son"],devices:["Villanelle","Anaphora","Paradox","Repetition"],structure:"Villanelle: 5 tercets + quatrain, ABA"}
+};
+
+const THEMES = {
+  death:{label:"Death & Mortality",items:[
+    {era:"Medieval",poem:"The Canterbury Tales – The Knight's Tale",poet:"Chaucer",note:"Death as part of divine order; fate governs all lives"},
+    {era:"Renaissance",poem:"Hamlet's soliloquy ('To be or not to be')",poet:"Shakespeare",note:"Death as an unknown realm — to sleep, perchance to dream"},
+    {era:"Romantic",poem:"Ode to a Nightingale",poet:"John Keats",note:"Half in love with death as escape from a world of pain"},
+    {era:"Gothic",poem:"The Raven",poet:"Edgar Allan Poe",note:"Death as torment and obsession; grief that refuses resolution"},
+    {era:"Victorian",poem:"In Memoriam A.H.H.",poet:"Alfred Lord Tennyson",note:"Death confronted through faith, doubt, and scientific anxiety"},
+    {era:"American 19c",poem:"Because I could not stop for Death",poet:"Emily Dickinson",note:"Death personified as a courteous gentleman caller"},
+    {era:"Modern",poem:"Do Not Go Gentle into That Good Night",poet:"Dylan Thomas",note:"Furious resistance to death; rage against the dying of the light"},
+  ]},
+  love:{label:"Love & Loss",items:[
+    {era:"Renaissance",poem:"Sonnet 18",poet:"Shakespeare",note:"Love immortalised through verse; idealisation of the beloved"},
+    {era:"Renaissance",poem:"Sonnet 130",poet:"Shakespeare",note:"Anti-idealisation; love grounded in honest, flawed reality"},
+    {era:"Romantic",poem:"She Walks in Beauty",poet:"Lord Byron",note:"Love as aesthetic rapture — beauty of body and soul unified"},
+    {era:"Gothic",poem:"Annabel Lee",poet:"Edgar Allan Poe",note:"Love that transcends death; obsessive devotion beyond the grave"},
+    {era:"Victorian",poem:"How Do I Love Thee?",poet:"Elizabeth Barrett Browning",note:"Devotional, spiritual love measured in spiritual depth"},
+    {era:"American 19c",poem:"Wild Nights – Wild Nights!",poet:"Emily Dickinson",note:"Love as turbulent, passionate yearning — restrained yet electric"},
+    {era:"Modern",poem:"Funeral Blues",poet:"W.H. Auden",note:"Love's loss reorders the entire world; grief as cosmic rupture"},
+  ]},
+  nature:{label:"Nature",items:[
+    {era:"Medieval",poem:"Sir Gawain and the Green Knight",poet:"Anon",note:"Nature as wild, testing realm beyond civilised order"},
+    {era:"Romantic",poem:"Tintern Abbey",poet:"Wordsworth",note:"Nature as moral and spiritual teacher; source of sublime solace"},
+    {era:"Romantic",poem:"To Autumn",poet:"John Keats",note:"Nature in its fullest, ripest moment — acceptance of seasonal passing"},
+    {era:"Romantic",poem:"Ode to the West Wind",poet:"Shelley",note:"Nature as political force — wind as agent of revolutionary change"},
+    {era:"Victorian",poem:"The Darkling Thrush",poet:"Thomas Hardy",note:"Bleakness of winter landscape mirrors Victorian doubt and decline"},
+    {era:"Modernism",poem:"The Waste Land – 'April is the cruellest month'",poet:"T.S. Eliot",note:"Nature inverted — spring signals not renewal but painful memory"},
+  ]},
+  war:{label:"War",items:[
+    {era:"Medieval",poem:"The Battle of Maldon",poet:"Anon",note:"Heroic war poetry; glory in death fighting for lord"},
+    {era:"Renaissance",poem:"Henry V – 'Once more unto the breach'",poet:"Shakespeare",note:"War as noble duty; rhetorical manipulation of soldiers"},
+    {era:"Romantic",poem:"The Charge of the Light Brigade",poet:"Tennyson",note:"War's tragic futility — but also honour in obedient sacrifice"},
+    {era:"WWI",poem:"Dulce et Decorum Est",poet:"Wilfred Owen",note:"Brutal anti-war realism; exposure of the lie of glorious death"},
+    {era:"WWI",poem:"Anthem for Doomed Youth",poet:"Wilfred Owen",note:"War as desecration — no bells, no prayers, only gunfire for the dead"},
+    {era:"WWII",poem:"Naming of Parts",poet:"Henry Reed",note:"Ironic juxtaposition of military drill against blossoming nature"},
+  ]},
+  power:{label:"Power & Pride",items:[
+    {era:"Medieval",poem:"Beowulf",poet:"Anon",note:"Power through physical strength and loyalty to one's lord"},
+    {era:"Renaissance",poem:"Richard II",poet:"Shakespeare",note:"The fragility of kingly power — divinity of office vs. human frailty"},
+    {era:"Romantic",poem:"Ozymandias",poet:"Shelley",note:"The ultimate irony of tyrannical pride — nothing beside remains"},
+    {era:"Victorian",poem:"My Last Duchess",poet:"Robert Browning",note:"Power as possession and control — the male gaze institutionalised"},
+    {era:"Modernism",poem:"The Second Coming",poet:"W.B. Yeats",note:"Political collapse — rough beast slouches toward Bethlehem"},
+  ]},
+  beauty:{label:"Beauty & Art",items:[
+    {era:"Renaissance",poem:"Sonnet 18",poet:"Shakespeare",note:"Art (the poem itself) as a vessel for preserving beauty eternally"},
+    {era:"Romantic",poem:"Ode on a Grecian Urn",poet:"Keats",note:"Art as superior to life — frozen beauty needs no explanation"},
+    {era:"Romantic",poem:"Kubla Khan",poet:"Coleridge",note:"Creative vision as fleeting ecstasy — lost the moment it is grasped"},
+    {era:"Victorian",poem:"The Picture of Dorian Gray (preface)",poet:"Oscar Wilde",note:"Art exists for its own sake — morality is irrelevant to beauty"},
+    {era:"Modernism",poem:"Sailing to Byzantium",poet:"W.B. Yeats",note:"Old age yearns for the permanence of art over mortal decay"},
+  ]},
+  time:{label:"Time & Immortality",items:[
+    {era:"Renaissance",poem:"Sonnet 18",poet:"Shakespeare",note:"The poem outlasts time — 'So long as men can breathe…'"},
+    {era:"Renaissance",poem:"To His Coy Mistress",poet:"Andrew Marvell",note:"Time as threat — seize pleasure before death devours us"},
+    {era:"Romantic",poem:"Ode on a Grecian Urn",poet:"Keats",note:"Frozen art escapes time — the urn outlives generations"},
+    {era:"American 19c",poem:"Because I could not stop for Death",poet:"Dickinson",note:"Time collapses — centuries feel shorter than a single day"},
+    {era:"Modernism",poem:"The Love Song of J. Alfred Prufrock",poet:"T.S. Eliot",note:"Time measured in coffee spoons — modern life's paralysing minutiae"},
+    {era:"Modern",poem:"Do Not Go Gentle",poet:"Dylan Thomas",note:"Time as enemy to be fought — rage against inevitable ending"},
+  ]}
+};
+
+const INFLUENCE_DATA = {
+  poe:{
+    name:"Edgar Allan Poe",years:"1809–1849",era:"Gothic / Dark Romanticism",
+    influencedBy:[
+      {name:"Lord Byron",sub:"Romantic melancholy & the cursed hero"},
+      {name:"John Keats",sub:"Musicality and beauty of dying"},
+      {name:"E.T.A. Hoffmann",sub:"German Gothic tales of the uncanny"},
+    ],
+    influenced:[
+      {name:"Charles Baudelaire",sub:"Direct translation & French Symbolism"},
+      {name:"Arthur Conan Doyle",sub:"Detective fiction — Dupin → Holmes"},
+      {name:"H.P. Lovecraft",sub:"Cosmic horror and psychological dread"},
+      {name:"Stephen King",sub:"Psychological terror in American Gothic"},
+      {name:"Alfred Hitchcock",sub:"Cinematic suspense drawn from Poe's plots"},
+    ],
+    parallel:[
+      {name:"Nathaniel Hawthorne",sub:"American Gothic contemporaries"},
+    ]
+  },
+  keats:{
+    name:"John Keats",years:"1795–1821",era:"Romanticism",
+    influencedBy:[
+      {name:"William Shakespeare",sub:"Rich sensory language and dramatic lyric voice"},
+      {name:"Edmund Spenser",sub:"Lavish imagery and allegorical beauty"},
+      {name:"John Milton",sub:"Grand epic ambition in Hyperion"},
+    ],
+    influenced:[
+      {name:"Alfred Lord Tennyson",sub:"Sensuousness and melancholy lyric"},
+      {name:"Dante Gabriel Rossetti",sub:"Pre-Raphaelite richness of image"},
+      {name:"Wilfred Owen",sub:"Pararhyme and sensory war imagery"},
+      {name:"W.B. Yeats",sub:"Beauty as pursuit — Keatsian ideal persists"},
+    ],
+    parallel:[
+      {name:"Percy Bysshe Shelley",sub:"Second-generation Romantic peers"},
+      {name:"Lord Byron",sub:"Shared Romantic circle"},
+    ]
+  },
+  shakespeare:{
+    name:"William Shakespeare",years:"1564–1616",era:"Renaissance / Elizabethan",
+    influencedBy:[
+      {name:"Christopher Marlowe",sub:"Blank verse mastery and dramatic tension"},
+      {name:"Ovid",sub:"Metamorphoses — mythological source material"},
+      {name:"Petrarch",sub:"Sonnet form and courtly love conventions"},
+    ],
+    influenced:[
+      {name:"John Milton",sub:"Blank verse epic voice — Paradise Lost"},
+      {name:"John Keats",sub:"Rich language and lyric tragedy"},
+      {name:"T.S. Eliot",sub:"Constant allusion — Hamlet, The Tempest throughout Eliot"},
+      {name:"Almost all English poets",sub:"Unavoidable presence in literary tradition"},
+    ],
+    parallel:[
+      {name:"Ben Jonson",sub:"Renaissance rivals — comedy and satire"},
+    ]
+  },
+  wordsworth:{
+    name:"William Wordsworth",years:"1770–1850",era:"Romanticism",
+    influencedBy:[
+      {name:"John Milton",sub:"Blank verse meditative tradition"},
+      {name:"Jean-Jacques Rousseau",sub:"The noble individual in nature"},
+      {name:"Thomas Gray",sub:"Elegiac meditation on common life"},
+    ],
+    influenced:[
+      {name:"Samuel Taylor Coleridge",sub:"Co-founder of English Romanticism"},
+      {name:"John Keats",sub:"Nature as moral teacher — absorbed and transformed"},
+      {name:"Gerard Manley Hopkins",sub:"Intense attention to natural observation"},
+      {name:"Ted Hughes",sub:"Raw nature poetry of the British tradition"},
+    ],
+    parallel:[
+      {name:"Robert Southey",sub:"Lake Poets — Romantic contemporaries"},
+    ]
+  },
+  eliot:{
+    name:"T.S. Eliot",years:"1888–1965",era:"Modernism",
+    influencedBy:[
+      {name:"Dante Alighieri",sub:"The Inferno's structure shapes The Waste Land"},
+      {name:"Jules Laforgue",sub:"French Symbolist irony and urban poetry"},
+      {name:"John Donne",sub:"Metaphysical wit and density of image"},
+      {name:"Ezra Pound",sub:"Imagism and editorial hand on The Waste Land"},
+    ],
+    influenced:[
+      {name:"W.H. Auden",sub:"Political modernism and intellectual precision"},
+      {name:"Sylvia Plath",sub:"Confessional intensity and mythic framework"},
+      {name:"Seamus Heaney",sub:"Cultural weight of poetry as historical document"},
+      {name:"Derek Walcott",sub:"Epic fragmentation and colonial memory"},
+    ],
+    parallel:[
+      {name:"Virginia Woolf",sub:"Stream of consciousness in prose"},
+      {name:"James Joyce",sub:"Modernist fragmentation — Ulysses & Waste Land"}
+    ]
+  },
+  shelley:{
+    name:"Percy Bysshe Shelley",years:"1792–1822",era:"Romanticism",
+    influencedBy:[
+      {name:"William Godwin",sub:"Political anarchism — Shelley's father-in-law"},
+      {name:"John Milton",sub:"Satan as tragic rebel — Promethean defiance"},
+      {name:"Greek Lyric Poets",sub:"Pindar's odes — direct formal influence"},
+    ],
+    influenced:[
+      {name:"Karl Marx",sub:"Revolutionary idealism and political verse"},
+      {name:"W.B. Yeats",sub:"Idealist vision and lyric political poetry"},
+      {name:"Pablo Neruda",sub:"Political passion and lyric beauty fused"},
+      {name:"George Bernard Shaw",sub:"Political radicalism in literature"},
+    ],
+    parallel:[
+      {name:"Lord Byron",sub:"Shared radical politics and Romantic exile"},
+      {name:"John Keats",sub:"Second-generation Romantic peers — Italy"},
+    ]
+  }
+};
+
+/* ── PEAL DATA ── */
+const PEAL_DATA = {
+  P:{
+    color:"var(--burg)",bg:"rgba(107,26,42,0.05)",border:"var(--burg-l)",
+    title:"P — Point",
+    desc:"State your main argument clearly in one sentence. The point must directly answer the essay question and make a clear, debatable claim about the text.",
+    tips:["Start with 'Poe/Shakespeare/Keats presents…' or 'The poem explores…'","Avoid summary — this is an argument, not description","One clear idea per paragraph"],
+    example:"Poe presents grief as an inescapable psychological trap, suggesting that the narrator's torment is ultimately self-inflicted."
+  },
+  E:{
+    color:"var(--gold)",bg:"rgba(184,134,11,0.05)",border:"var(--gold-l)",
+    title:"E — Evidence",
+    desc:"Provide a precise quotation from the text. Short embedded quotes (3–6 words) are more effective than long block quotations.",
+    tips:["Use quotation marks: 'Quoth the Raven, Nevermore'","Embed the quote naturally into your sentence","Choose the most linguistically rich quotation available"],
+    example:'Poe embeds his evidence in the Raven\'s single, chilling utterance: "Nevermore."'
+  },
+  A:{
+    color:"var(--teal)",bg:"rgba(15,94,86,0.05)",border:"var(--teal-l)",
+    title:"A — Analysis",
+    desc:"Analyse the language, form, or structure. Ask: why this word? Why this sound? Why this structure? This is the most important part of the paragraph.",
+    tips:["Name the literary device: 'The monosyllabic repetition…'","Explain the effect on the reader","Connect to tone, theme, or context"],
+    example:"The monosyllabic finality of 'Nevermore' creates a drumbeat of inevitability, trapping both narrator and reader in a cycle of unanswerable grief."
+  },
+  L:{
+    color:"var(--slate)",bg:"rgba(61,74,92,0.05)",border:"var(--slate)",
+    title:"L — Link",
+    desc:"Link back to the question and the poem's wider meaning. Show how this paragraph contributes to your overall argument.",
+    tips:["Return to the essay question's exact wording","Connect to wider themes or context","Signal the next paragraph's direction"],
+    example:"This reinforces Poe's central argument that grief, once embraced, becomes its own kind of addiction — a torment the narrator could end but chooses not to."
+  }
+};
+
+let activePeal = 'P';
+let activeTheme = 'death';
+let activePoet = 'poe';
+
+/* ── INIT ── */
+renderPealDetail('P');
+renderTheme('death');
+renderInfluenceMap('poe');
+updatePreview();
+
+/* ── TOOL NAV ── */
+function showTool(i, btn) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool-'+i).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══ TOOL 1 FUNCTIONS ══ */
+function updatePreview() {
+  const a = POEMS[document.getElementById('poem-a').value];
+  const b = POEMS[document.getElementById('poem-b').value];
+  if (!a || !b || a === b) { document.getElementById('compare-preview-box').innerHTML=''; return; }
+  const shared = a.themes.filter(t => b.themes.includes(t));
+  const onlyA = a.themes.filter(t => !b.themes.includes(t));
+  const onlyB = b.themes.filter(t => !a.themes.includes(t));
+  document.getElementById('compare-preview-box').innerHTML = `
+    <div class="compare-preview">
+      <div class="cp-col">
+        <h4>${a.name}</h4>
+        <div style="font-size:12px;color:var(--brown-l);margin-bottom:6px;font-style:italic;">${a.poet} · ${a.year} · ${a.era}</div>
+        ${onlyA.map(t=>`<span class="cp-tag cp-diff">${t}</span>`).join('')}
+        ${shared.map(t=>`<span class="cp-tag cp-match">${t}</span>`).join('')}
+      </div>
+      <div class="cp-col">
+        <h4>${b.name}</h4>
+        <div style="font-size:12px;color:var(--brown-l);margin-bottom:6px;font-style:italic;">${b.poet} · ${b.year} · ${b.era}</div>
+        ${onlyB.map(t=>`<span class="cp-tag cp-diff">${t}</span>`).join('')}
+        ${shared.map(t=>`<span class="cp-tag cp-match">${t}</span>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:6px;font-size:12px;color:var(--brown-l);">
+      <span style="background:rgba(15,94,86,0.1);color:var(--teal);padding:2px 8px;border-radius:3px;font-size:11px;">■ Shared themes</span>
+      <span style="background:rgba(107,26,42,0.08);color:var(--burg);padding:2px 8px;border-radius:3px;font-size:11px;margin-left:6px;">■ Unique themes</span>
+    </div>`;
+}
+
+function doCompare(type) {
+  const a = POEMS[document.getElementById('poem-a').value];
+  const b = POEMS[document.getElementById('poem-b').value];
+  const prompts = {
+    full:`Write a university-level comparative analysis essay between "${a.name}" by ${a.poet} and "${b.name}" by ${b.poet}. Cover: themes, literary devices, structure, historical context, and critical perspectives.`,
+    themes:`Compare the themes of "${a.name}" by ${a.poet} and "${b.name}" by ${b.poet}. Show similarities and differences with specific textual evidence.`,
+    devices:`Compare the literary devices used in "${a.name}" by ${a.poet} and "${b.name}" by ${b.poet}. Include examples and explain their effects.`,
+    structure:`Compare the structure, metre, and form of "${a.name}" by ${a.poet} and "${b.name}" by ${b.poet}.`,
+    essay:`Give me a structured essay plan for comparing "${a.name}" by ${a.poet} and "${b.name}" by ${b.poet}, with suggested paragraph topics and key points.`
+  };
+  sendPrompt(prompts[type]);
+}
+
+/* ══ TOOL 2 FUNCTIONS ══ */
+function setTheme(el, key) {
+  document.querySelectorAll('.theme-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  activeTheme = key;
+  renderTheme(key);
+}
+
+function renderTheme(key) {
+  const data = THEMES[key];
+  if (!data) return;
+  const box = document.getElementById('theme-timeline');
+  box.innerHTML = data.items.map(item => `
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-era">${item.era}</div>
+      <div class="tl-poem">${item.poem}</div>
+      <div class="tl-poet">— ${item.poet}</div>
+      <div class="tl-note">${item.note}</div>
+    </div>`).join('');
+}
+
+function doThemeAI() {
+  const data = THEMES[activeTheme];
+  sendPrompt(`Trace the theme of "${data.label}" across English literary history — from the earliest poems to the modern era. For each period, explain how the theme evolved, what influenced it, and analyse key examples with textual evidence. Suitable for a university student.`);
+}
+function doThemeEssay() {
+  const data = THEMES[activeTheme];
+  sendPrompt(`Generate 3 university-level essay questions on the theme of "${data.label}" in English poetry, with a structured essay plan and key points for each.`);
+}
+
+/* ══ TOOL 3 FUNCTIONS ══ */
+function selectPeal(letter) {
+  activePeal = letter;
+  document.querySelectorAll('.peal-step').forEach(s => s.classList.remove('selected'));
+  document.getElementById('ps-'+letter).classList.add('selected');
+  renderPealDetail(letter);
+}
+
+function renderPealDetail(letter) {
+  const d = PEAL_DATA[letter];
+  document.getElementById('peal-detail-box').style.borderLeftColor = d.color;
+  document.getElementById('peal-detail-box').style.background = d.bg;
+  document.getElementById('peal-detail-box').innerHTML = `
+    <h4 style="color:${d.color};margin-bottom:0.4rem;">${d.title}</h4>
+    <p style="font-size:14px;color:var(--brown);line-height:1.7;margin-bottom:0.5rem;">${d.desc}</p>
+    <ul style="font-size:13px;color:var(--brown-l);padding-left:1.2rem;margin-bottom:0.5rem;">
+      ${d.tips.map(t=>`<li style="margin-bottom:3px;">${t}</li>`).join('')}
+    </ul>
+    <div class="peal-example"><strong style="color:${d.color};">Example:</strong> ${d.example}</div>`;
+}
+
+function checkPeal() {
+  const p = document.getElementById('eb-p').value.trim();
+  const e = document.getElementById('eb-e').value.trim();
+  const a = document.getElementById('eb-a').value.trim();
+  const l = document.getElementById('eb-l').value.trim();
+  let issues = [];
+  if (!p) issues.push('Point is missing — state your argument first.');
+  if (!e) issues.push('Evidence is missing — add a quotation.');
+  if (!a) issues.push('Analysis is missing — this is the most important part.');
+  if (!l) issues.push('Link is missing — connect back to the question.');
+  const fb = document.getElementById('peal-feedback');
+  if (issues.length === 0) {
+    fb.innerHTML = `<div class="feedback-strip">All four PEAL elements are present. Click "AI Review & Improve" for detailed feedback.</div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback-strip" style="background:rgba(107,26,42,0.06);color:var(--burg);border-left-color:var(--burg);">Missing: ${issues.join(' | ')}</div>`;
+  }
+}
+
+function reviewEssay() {
+  const p = document.getElementById('eb-p').value.trim();
+  const e = document.getElementById('eb-e').value.trim();
+  const a = document.getElementById('eb-a').value.trim();
+  const l = document.getElementById('eb-l').value.trim();
+  if (!p && !e && !a && !l) { alert('Please fill in at least one field first.'); return; }
+  sendPrompt(`Please review this PEAL critical paragraph from a university English Literature student and provide specific, constructive feedback:\n\nPOINT: ${p||'[missing]'}\nEVIDENCE: ${e||'[missing]'}\nANALYSIS: ${a||'[missing]'}\nLINK: ${l||'[missing]'}\n\nFeedback should cover: clarity of argument, quality of textual evidence, depth of language analysis, and academic register. Then provide an improved version.`);
+}
+
+function clearEssay() {
+  ['eb-p','eb-e','eb-a','eb-l'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('peal-feedback').innerHTML='';
+}
+
+/* ══ TOOL 4 FUNCTIONS ══ */
+function setPoet(el, key) {
+  document.querySelectorAll('.inf-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  activePoet = key;
+  renderInfluenceMap(key);
+}
+
+function renderInfluenceMap(key) {
+  const d = INFLUENCE_DATA[key];
+  if (!d) return;
+  document.getElementById('inf-map').innerHTML = `
+    <div class="inf-center">
+      <h4>${d.name}</h4>
+      <p>${d.years} · ${d.era}</p>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-label">Influenced by</div>
+      <div class="inf-cards">
+        ${d.influencedBy.map(p=>`<div class="inf-card" onclick="sendPrompt('How did ${p.name} influence ${d.name}? Give specific examples from both poets\\' works.')">
+          <div class="inf-card-name">← ${p.name}</div>
+          <div class="inf-card-sub">${p.sub}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-label">Influenced</div>
+      <div class="inf-cards">
+        ${d.influenced.map(p=>`<div class="inf-card" onclick="sendPrompt('How did ${d.name} influence ${p.name}? Give specific examples from both poets\\' works.')">
+          <div class="inf-card-name">${p.name} →</div>
+          <div class="inf-card-sub">${p.sub}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    ${d.parallel && d.parallel.length ? `<div class="inf-section">
+      <div class="inf-section-label">Contemporary parallels</div>
+      <div class="inf-cards">
+        ${d.parallel.map(p=>`<div class="inf-card" onclick="sendPrompt('Compare ${d.name} and ${p.name} as literary contemporaries — similarities, differences, and their shared historical moment.')">
+          <div class="inf-card-name">↔ ${p.name}</div>
+          <div class="inf-card-sub">${p.sub}</div>
+        </div>`).join('')}
+      </div>
+    </div>` : ''}`;
+}
+
+function doInfluenceAI() {
+  const d = INFLUENCE_DATA[activePoet];
+  sendPrompt(`Write a university-level essay on the literary influences on ${d.name} and their lasting impact on English literature. Include: who influenced them and how, which writers they in turn shaped, and their place in the broader literary tradition.`);
+}
+function doInfluenceCompare() {
+  sendPrompt(`Compare the literary influences and legacies of two major poets from the VerseVantage platform. Which two poets would you recommend comparing in terms of influence networks, and why? Then compare them.`);
+}
+</script>
